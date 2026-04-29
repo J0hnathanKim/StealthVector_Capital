@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}글쓰기{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:800px">
+  <h4 class="section-title mb-4">게시글 작성</h4>
+
+  <div class="alert-vuln mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #3 XSS]</strong> 내용 필드에 HTML/스크립트가 필터링 없이 저장됩니다.<br>
+    공격 예시: <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> 또는
+    <code>&lt;img src=x onerror="fetch('/admin')"&gt;</code>
+  </div>
+
+  <div class="card-dark">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label-dark">분류</label>
+          <select name="category" class="form-select form-control-dark">
+            <option value="general">자유</option>
+            <option value="invest">투자정보</option>
+            <option value="notice">공지</option>
+          </select>
+        </div>
+        <div class="col-md-9">
+          <label class="form-label-dark">제목</label>
+          <input type="text" name="title" class="form-control form-control-dark" placeholder="제목을 입력하세요" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-dark">
+            내용
+            <span class="text-muted2 ms-1" style="font-size:11px">HTML 태그 사용 가능 (필터링 없음)</span>
+          </label>
+          <textarea name="content" class="form-control form-control-dark" rows="12"
+            placeholder="내용을 입력하세요. HTML 태그를 사용할 수 있습니다.&#10;예: &lt;b&gt;굵게&lt;/b&gt;, &lt;script&gt;alert('xss')&lt;/script&gt;" required></textarea>
+        </div>
+        <div class="col-12 d-flex gap-2 justify-content-end">
+          <a href="{{ url_for('board') }}" class="btn btn-outline-gold">취소</a>
+          <button type="submit" class="btn btn-gold">등록</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

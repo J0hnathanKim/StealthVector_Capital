@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}회원가입{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-box" style="max-width:480px">
+    <div class="auth-logo">
+      <div class="logo-star">★</div>
+      <h4>비대면 계좌 개설</h4>
+      <small>온라인으로 5분 만에 완료</small>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger py-2 px-3 mb-3" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:#fca5a5;font-size:13px">
+      <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label-dark">아이디 <span class="text-red">*</span></label>
+          <input type="text" name="username" class="form-control form-control-dark" placeholder="영문/숫자 4~20자" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-dark">비밀번호 <span class="text-red">*</span></label>
+          <input type="password" name="password" class="form-control form-control-dark" placeholder="8자 이상" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-dark">이름 <span class="text-red">*</span></label>
+          <input type="text" name="name" class="form-control form-control-dark" placeholder="실명을 입력하세요" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-dark">이메일 <span class="text-red">*</span></label>
+          <input type="email" name="email" class="form-control form-control-dark" placeholder="example@email.com" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-dark">휴대폰</label>
+          <input type="text" name="phone" class="form-control form-control-dark" placeholder="010-0000-0000">
+        </div>
+        <div class="col-12">
+          <div class="card-dark py-3 px-3" style="font-size:12px;color:var(--text-muted)">
+            <i class="bi bi-info-circle text-gold me-1"></i>
+            계좌번호는 가입 완료 후 자동 발급됩니다. 초기 모의 투자금 <strong class="text-gold">1,000만원</strong>이 지급됩니다.
+          </div>
+        </div>
+        <div class="col-12 mt-1">
+          <button type="submit" class="btn btn-gold w-100">계좌 개설 완료</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="text-center mt-3">
+      <span class="text-muted2" style="font-size:13px">이미 계좌가 있으신가요?</span>
+      <a href="{{ url_for('login') }}" class="text-gold ms-1" style="font-size:13px">로그인</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

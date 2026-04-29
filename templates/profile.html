@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}내 정보{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:800px">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="section-title mb-0">계정 정보</h4>
+    {% if request.args.get('user_id') and request.args.get('user_id') != session.user_id|string %}
+    <span class="badge-category" style="font-size:13px;padding:6px 12px">
+      <i class="bi bi-exclamation-triangle me-1"></i>다른 사용자의 정보 열람 중
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="alert-vuln mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #7 URL 접근제한 미흡]</strong>
+    <code>user_id</code> 파라미터 변조로 타인의 계정 정보를 조회할 수 있습니다.<br>
+    시도: <a href="/profile?user_id=1" class="text-gold">/profile?user_id=1</a> (관리자 정보)
+    &nbsp;|&nbsp; <a href="/profile?user_id=2" class="text-gold">/profile?user_id=2</a>
+    &nbsp;|&nbsp; <a href="/profile?user_id=3" class="text-gold">/profile?user_id=3</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="card-dark">
+        <div class="text-center mb-3">
+          <div style="width:64px;height:64px;border-radius:50%;background:rgba(212,175,55,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:28px;color:var(--gold)">
+            {{ user.name[0] }}
+          </div>
+          <div class="fw-bold mt-2" style="font-size:16px">{{ user.name }}</div>
+          <div class="text-muted2" style="font-size:12px">{{ user.username }}</div>
+          {% if user.is_admin %}
+          <span class="badge-category mt-1" style="display:inline-block;font-size:12px">관리자</span>
+          {% endif %}
+        </div>
+        <hr style="border-color:var(--border)">
+        <div class="d-flex justify-content-between py-2">
+          <span class="text-sec" style="font-size:12px">사용자 ID</span>
+          <span class="text-gold fw-bold">{{ user.id }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2" style="border-top:1px solid var(--border)">
+          <span class="text-sec" style="font-size:12px">이메일</span>
+          <span style="font-size:13px">{{ user.email or '-' }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2" style="border-top:1px solid var(--border)">
+          <span class="text-sec" style="font-size:12px">연락처</span>
+          <span style="font-size:13px">{{ user.phone or '-' }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-2" style="border-top:1px solid var(--border)">
+          <span class="text-sec" style="font-size:12px">가입일</span>
+          <span style="font-size:13px">{{ user.created_at[:10] }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      <div class="card-dark mb-3">
+        <h6 class="fw-bold mb-3">계좌 정보</h6>
+        <div class="p-3" style="background:rgba(212,175,55,0.06);border-radius:6px;border:1px solid rgba(212,175,55,0.2)">
+          <div class="text-muted2 mb-1" style="font-size:11px">계좌번호</div>
+          <div class="text-gold fw-bold" style="font-size:17px">{{ user.account_number }}</div>
+        </div>
+        <div class="d-flex justify-content-between mt-3">
+          <span class="text-sec">예수금</span>
+          <span class="fw-bold text-gold">{{ "{:,.0f}".format(user.balance) }}원</span>
+        </div>
+        <div class="d-flex justify-content-between mt-2">
+          <span class="text-sec">비밀번호</span>
+          <span class="text-red fw-bold" style="font-size:13px">{{ user.password }}</span>
+        </div>
+        <div class="text-muted2 mt-1" style="font-size:11px">
+          <i class="bi bi-exclamation-triangle text-red me-1"></i>비밀번호가 평문으로 저장/노출되고 있습니다.
+        </div>
+      </div>
+
+      {% if portfolio %}
+      <div class="card-dark">
+        <h6 class="fw-bold mb-2">보유 종목</h6>
+        {% for p in portfolio %}
+        <div class="d-flex justify-content-between py-1" style="border-bottom:1px solid var(--border)">
+          <span style="font-size:13px">{{ p.name }}</span>
+          <span class="text-sec">{{ p.quantity }}주</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

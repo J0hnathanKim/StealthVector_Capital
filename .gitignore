@@ -1,0 +1,11 @@
+securities.db
+__pycache__/
+*.pyc
+*.pyo
+uploads/*.pdf
+uploads/*.exe
+uploads/*.php
+uploads/*.py
+uploads/*.bat
+*.db-journal
+.env

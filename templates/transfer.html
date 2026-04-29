@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}계좌이체{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="section-title mb-4">계좌 이체</h4>
+
+  <div class="alert-vuln mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #4 CSRF]</strong> 이체 폼에 CSRF 토큰이 없습니다.
+    공격자가 피해자를 악의적인 페이지로 유도하면 피해자 모르게 이체가 실행됩니다.
+    <a href="{{ url_for('csrf_attack') }}?target_account=9999-000000-00&amount=1000000" target="_blank" class="text-gold ms-1">CSRF 공격 시연 페이지 열기 →</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      {% if message %}
+      <div class="alert py-2 px-3 mb-3
+        {% if message.type == 'success' %}
+          " style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#86efac;font-size:13px">
+          <i class="bi bi-check-circle me-1"></i>{{ message.text }}
+        {% else %}
+          " style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;font-size:13px">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ message.text }}
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="card-dark">
+        <h6 class="fw-bold mb-3"><i class="bi bi-arrow-right-circle me-2 text-gold"></i>이체하기</h6>
+        <div class="mb-3 p-2" style="background:rgba(212,175,55,0.06);border-radius:6px;border:1px solid rgba(212,175,55,0.2)">
+          <div class="d-flex justify-content-between">
+            <span class="text-sec" style="font-size:12px">내 계좌번호</span>
+            <span class="text-gold fw-bold" style="font-size:13px">{{ user.account_number }}</span>
+          </div>
+          <div class="d-flex justify-content-between mt-1">
+            <span class="text-sec" style="font-size:12px">예수금</span>
+            <span class="fw-bold">{{ "{:,.0f}".format(user.balance) }}원</span>
+          </div>
+        </div>
+
+        <!-- [취약점 4: CSRF] CSRF 토큰 없는 폼 -->
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label-dark">받는 계좌번호</label>
+            <input type="text" name="to_account" class="form-control form-control-dark"
+              placeholder="XXXX-XXXXXX-XX" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-dark">이체 금액 (원)</label>
+            <input type="number" name="amount" id="transferAmount" class="form-control form-control-dark"
+              placeholder="0" min="1" required>
+            <div class="d-flex gap-1 mt-1">
+              <button type="button" class="btn btn-outline-gold btn-sm flex-fill" onclick="setAmount(10000)">1만</button>
+              <button type="button" class="btn btn-outline-gold btn-sm flex-fill" onclick="setAmount(100000)">10만</button>
+              <button type="button" class="btn btn-outline-gold btn-sm flex-fill" onclick="setAmount(1000000)">100만</button>
+              <button type="button" class="btn btn-outline-gold btn-sm flex-fill" onclick="setAmount(10000000)">1000만</button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-dark">메모</label>
+            <input type="text" name="memo" class="form-control form-control-dark" placeholder="메모 (선택)">
+          </div>
+          <button type="submit" class="btn btn-gold w-100">이체하기</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <h6 class="section-title mb-3" style="font-size:15px">최근 이체 내역</h6>
+      {% if history %}
+      <div class="card-dark p-0" style="overflow:hidden">
+        {% for h in history %}
+        <div class="px-3 py-2" style="border-bottom:1px solid var(--border)">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              {% if h.from_user_id == session.user_id %}
+              <span class="badge-sell me-2">출금</span>
+              <span style="font-size:13px">→ {{ h.to_name }} ({{ h.to_acc }})</span>
+              {% else %}
+              <span class="badge-buy me-2">입금</span>
+              <span style="font-size:13px">← {{ h.from_name }} ({{ h.from_acc }})</span>
+              {% endif %}
+              {% if h.memo %}<div class="text-muted2 mt-1" style="font-size:11px">{{ h.memo }}</div>{% endif %}
+            </div>
+            <div class="text-end">
+              <div class="fw-bold {% if h.from_user_id == session.user_id %}text-red{% else %}text-green{% endif %}">
+                {{ '-' if h.from_user_id == session.user_id else '+' }}{{ "{:,.0f}".format(h.amount) }}원
+              </div>
+              <div class="text-muted2" style="font-size:11px">{{ h.created_at[:16] }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card-dark text-center py-4">
+        <p class="text-muted2 mb-0" style="font-size:13px">이체 내역이 없습니다.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

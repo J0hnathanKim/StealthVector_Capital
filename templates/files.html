@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}자료실{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="section-title mb-4">자료실</h4>
+
+  <div class="alert-vuln mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #5 파일 업로드/다운로드]</strong><br>
+    • <strong>업로드:</strong> 확장자/MIME 검증 없음 → <code>.php</code>, <code>.py</code>, <code>.exe</code> 등 업로드 가능<br>
+    • <strong>다운로드:</strong> Path Traversal → <code>/files/download?file=../app.py</code> 또는 <code>?file=../securities.db</code>
+  </div>
+
+  <!-- 업로드 폼 -->
+  <div class="card-dark mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-cloud-upload me-2 text-gold"></i>파일 업로드</h6>
+    <form method="POST" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label-dark">파일 선택 <span class="text-muted2" style="font-size:11px">(모든 형식 허용)</span></label>
+          <input type="file" name="file" class="form-control form-control-dark" required>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label-dark">설명</label>
+          <input type="text" name="description" class="form-control form-control-dark" placeholder="파일 설명">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-gold w-100">업로드</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- 파일 목록 -->
+  <div class="table-responsive-wrapper">
+    <table class="table table-dark-custom mb-0">
+      <thead>
+        <tr>
+          <th>파일명</th>
+          <th>설명</th>
+          <th>업로더</th>
+          <th>업로드일</th>
+          <th class="text-center">다운로드</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files %}
+        <tr>
+          <td>
+            <i class="bi bi-file-earmark me-1 text-muted2"></i>
+            <span style="font-size:13px">{{ f.filename }}</span>
+          </td>
+          <td class="text-sec" style="font-size:13px">{{ f.description or '-' }}</td>
+          <td class="text-sec">{{ f.uploader_name }}</td>
+          <td class="text-muted2">{{ f.created_at[:10] }}</td>
+          <td class="text-center">
+            <!-- [취약점 5] file 파라미터에 ../를 이용한 경로 조작 가능 -->
+            <a href="{{ url_for('download_file', file=f.filename) }}"
+               class="btn btn-outline-gold btn-sm">
+              <i class="bi bi-download"></i>
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted2 py-4">업로드된 파일이 없습니다.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Path Traversal 직접 시도 -->
+  <div class="card-dark mt-4">
+    <h6 class="fw-bold mb-2 text-gold"><i class="bi bi-folder2-open me-1"></i>Path Traversal 시도</h6>
+    <p class="text-sec mb-2" style="font-size:12px">아래 링크를 통해 서버 내부 파일에 접근해보세요:</p>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/files/download?file=../app.py" class="btn btn-outline-gold btn-sm">../app.py (소스코드)</a>
+      <a href="/files/download?file=../securities.db" class="btn btn-outline-gold btn-sm">../securities.db (DB)</a>
+      <a href="/files/download?file=../requirements.txt" class="btn btn-outline-gold btn-sm">../requirements.txt</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

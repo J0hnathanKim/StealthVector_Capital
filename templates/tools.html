@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}네트워크 진단{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+  <h4 class="section-title mb-2">네트워크 연결 진단</h4>
+  <p class="text-sec mb-4" style="font-size:13px">서버와 외부 호스트 간의 네트워크 연결 상태를 확인합니다.</p>
+
+  <div class="alert-vuln mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #2 OS 커맨드 인젝션]</strong> 입력값이 셸 명령에 직접 삽입됩니다.<br>
+    <strong>Windows 공격:</strong> <code>8.8.8.8 &amp; whoami</code> &nbsp;|&nbsp; <code>8.8.8.8 &amp; type C:\Windows\win.ini</code><br>
+    <strong>Linux 공격:</strong> &nbsp;&nbsp;<code>8.8.8.8; id</code> &nbsp;|&nbsp; <code>8.8.8.8 | cat /etc/passwd</code>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="card-dark">
+        <h6 class="fw-bold mb-3"><i class="bi bi-terminal me-2 text-gold"></i>진단 도구</h6>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label-dark">도구 선택</label>
+            <select name="tool" class="form-select form-control-dark">
+              <option value="ping">Ping - 연결 테스트</option>
+              <option value="nslookup">NSLookup - DNS 조회</option>
+              <option value="tracert">Tracert - 경로 추적</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label-dark">
+              대상 주소
+              <span class="text-muted2 ms-1" style="font-size:11px">(IP 또는 도메인)</span>
+            </label>
+            <input type="text" name="target" class="form-control form-control-dark"
+              placeholder="예: 8.8.8.8 또는 google.com"
+              value="{{ request.form.get('target', '') }}">
+          </div>
+
+          <div class="mb-3 p-2" style="background:#0a0a14;border-radius:6px;border:1px solid #1a3a52;font-size:11px">
+            <div class="text-muted2 mb-1">인젝션 페이로드 예시:</div>
+            <div class="d-flex flex-column gap-1">
+              <code class="text-gold" style="cursor:pointer" onclick="document.querySelector('[name=target]').value=this.textContent">8.8.8.8 &amp; whoami</code>
+              <code class="text-gold" style="cursor:pointer" onclick="document.querySelector('[name=target]').value=this.textContent">8.8.8.8 &amp; ipconfig</code>
+              <code class="text-gold" style="cursor:pointer" onclick="document.querySelector('[name=target]').value=this.textContent">8.8.8.8 | dir</code>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold w-100"><i class="bi bi-play-circle me-1"></i>실행</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      {% if command_used %}
+      <div class="terminal-prompt mb-1">$ {{ command_used }}</div>
+      {% endif %}
+      <div class="terminal-box">{% if result %}{{ result }}{% else %}실행 결과가 여기에 표시됩니다.{% endif %}</div>
+
+      {% if result %}
+      <div class="mt-2 p-2" style="background:rgba(212,175,55,0.06);border-radius:6px;border:1px solid rgba(212,175,55,0.2);font-size:11px;color:var(--text-muted)">
+        <i class="bi bi-info-circle text-gold me-1"></i>
+        위 결과에 <code>whoami</code>, <code>ipconfig</code>, <code>dir</code> 등의 명령 출력이 포함되어 있다면 OS 커맨드 인젝션 성공입니다.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

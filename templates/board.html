@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}공지사항{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="section-title mb-0">공지사항 · 투자정보</h4>
+    {% if session.user_id %}
+    <a href="{{ url_for('board_write') }}" class="btn btn-gold btn-sm">글쓰기</a>
+    {% endif %}
+  </div>
+
+  <!-- 카테고리 탭 -->
+  <div class="d-flex gap-1 mb-3">
+    <a href="{{ url_for('board') }}" class="btn btn-sm {% if category == 'all' %}btn-gold{% else %}btn-outline-gold{% endif %}">전체</a>
+    <a href="{{ url_for('board', category='notice') }}" class="btn btn-sm {% if category == 'notice' %}btn-gold{% else %}btn-outline-gold{% endif %}">공지</a>
+    <a href="{{ url_for('board', category='invest') }}" class="btn btn-sm {% if category == 'invest' %}btn-gold{% else %}btn-outline-gold{% endif %}">투자정보</a>
+    <a href="{{ url_for('board', category='general') }}" class="btn btn-sm {% if category == 'general' %}btn-gold{% else %}btn-outline-gold{% endif %}">자유</a>
+  </div>
+
+  <!-- 검색 -->
+  <form action="{{ url_for('search') }}" method="GET" class="mb-3 d-flex gap-2">
+    <input type="text" name="q" class="form-control form-control-dark" placeholder="제목, 내용으로 검색...">
+    <button type="submit" class="btn btn-outline-gold px-3">검색</button>
+  </form>
+
+  <div class="alert-vuln mb-3">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #3 XSS]</strong> 게시글 작성 시 HTML/스크립트가 검증 없이 저장/출력됩니다.
+    제목 또는 내용에 <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> 를 입력해보세요.
+  </div>
+
+  <div class="table-responsive-wrapper">
+    <table class="table table-dark-custom mb-0">
+      <thead>
+        <tr>
+          <th style="width:60px">번호</th>
+          <th style="width:80px">분류</th>
+          <th>제목</th>
+          <th style="width:100px">작성자</th>
+          <th style="width:100px">작성일</th>
+          <th style="width:60px" class="text-center">조회</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in posts %}
+        <tr class="post-row">
+          <td class="text-muted2">{{ p.id }}</td>
+          <td>
+            <span class="badge-category">
+              {% if p.category == 'notice' %}공지
+              {% elif p.category == 'invest' %}투자정보
+              {% else %}자유{% endif %}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('board_view', post_id=p.id) }}" class="post-title-link">{{ p.title }}</a>
+          </td>
+          <td class="text-sec">{{ p.author_name }}</td>
+          <td class="text-muted2">{{ p.created_at[:10] }}</td>
+          <td class="text-center text-muted2">{{ p.views }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted2 py-4">게시글이 없습니다.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

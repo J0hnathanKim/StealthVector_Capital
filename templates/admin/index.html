@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}관리자 대시보드{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="alert-vuln mb-4">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>[취약점 #7 URL 접근제한 미흡]</strong>
+    이 페이지는 일반 사용자도 직접 URL(/admin)로 접근 가능합니다. is_admin 권한 검증이 없습니다.
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="section-title mb-0">관리자 대시보드</h4>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin_users') }}" class="btn btn-outline-gold btn-sm">사용자 관리</a>
+    </div>
+  </div>
+
+  <!-- 통계 -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label"><i class="bi bi-people me-1"></i>총 사용자</div>
+        <div class="stat-value text-gold">{{ stats.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label"><i class="bi bi-cash-stack me-1"></i>총 잔고</div>
+        <div class="stat-value" style="font-size:18px">{{ "{:,.0f}".format(stats.total_balance) }}</div>
+        <div class="stat-sub">원</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label"><i class="bi bi-file-text me-1"></i>총 게시글</div>
+        <div class="stat-value">{{ stats.posts_count }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="stat-label"><i class="bi bi-arrow-left-right me-1"></i>총 이체액</div>
+        <div class="stat-value" style="font-size:18px">{{ "{:,.0f}".format(stats.transfer_sum) }}</div>
+        <div class="stat-sub">원</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 사용자 목록 (비밀번호 포함) -->
+  <h6 class="section-title mb-3" style="font-size:15px">전체 사용자 목록 (평문 비밀번호 노출)</h6>
+  <div class="table-responsive-wrapper">
+    <table class="table table-dark-custom mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>아이디</th>
+          <th>이름</th>
+          <th class="text-red">비밀번호 (평문)</th>
+          <th>이메일</th>
+          <th>계좌번호</th>
+          <th class="text-end">잔고</th>
+          <th>관리자</th>
+          <th>가입일</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="text-muted2">{{ u.id }}</td>
+          <td class="fw-bold">{{ u.username }}</td>
+          <td>{{ u.name }}</td>
+          <td class="text-red fw-bold">{{ u.password }}</td>
+          <td class="text-sec">{{ u.email or '-' }}</td>
+          <td class="text-gold" style="font-size:12px">{{ u.account_number }}</td>
+          <td class="text-end">{{ "{:,.0f}".format(u.balance) }}</td>
+          <td class="text-center">
+            {% if u.is_admin %}<span class="badge-category">관리자</span>{% else %}-{% endif %}
+          </td>
+          <td class="text-muted2">{{ u.created_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
